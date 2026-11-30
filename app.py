@@ -121,7 +121,7 @@ def _reset_for_new_project():
     st.session_state.thumbnail_path = None
     st.session_state.current_project_id = None
     st.session_state.render_nonce = int(time.time())
-    st.session_state.active_page = "1. 1-Click AI Video & Trends"
+    st.session_state["pending_page"] = "1. 1-Click AI Video & Trends"
 
 
 defaults = {
@@ -216,6 +216,9 @@ def main():
     if not st.session_state.auth_user:
         render_auth_screen(sb)
         return
+
+    if "pending_page" in st.session_state:
+        st.session_state.active_page = st.session_state.pop("pending_page")
 
     user = st.session_state.auth_user
     user_id = user["user_id"]
@@ -675,7 +678,7 @@ def main():
                                     "title": proj.get("title", ""),
                                     "script": proj.get("script", ""),
                                 }
-                                st.session_state.active_page = "2. Voice (AI / Own) & Visuals"
+                                st.session_state["pending_page"] = "2. Voice (AI / Own) & Visuals"
                                 st.rerun()
                         with b2:
                             if st.button("Delete", key=f"del_cld_{proj['id']}", use_container_width=True):
